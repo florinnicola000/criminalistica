@@ -11,6 +11,13 @@ const UNITATI = [
       { h:'Noțiune', b:[
         '<b>Criminalistica</b> = știință judiciară, cu caracter <b>autonom și unitar</b>, care cuprinde un ansamblu de cunoștințe despre metodele, mijloacele și procedeele tactice, destinate <b>descoperirii, cercetării</b> infracțiunilor, <b>identificării</b> persoanelor implicate și <b>prevenirii</b> faptelor penale.'
       ]},
+      { h:'Metodele Criminalisticii', b:[
+        '<b>a) Modalități generale</b> (din metodologie): <b>observația, analiza, sinteza, deducția, inducția, comparația</b>.',
+        '<b>b) Metode din alte domenii</b> adaptate: analiză fizico-chimică a urmelor/microurmelor, metode biologice, antropologice, examinare optică (radiații vizibile/invizibile).',
+        '<b>c) Metode proprii</b>: descoperirea și examinarea comparativă a urmelor, identificarea după semnalmente/resturi osoase, cercetarea înscrisurilor și a valorilor falsificate.',
+        '<b>d) Procedee tactice</b> — prin adaptarea unor elemente din psihologie.',
+        '<b>e) Metode tehnice de prevenire</b> a infracțiunilor (falsificarea înscrisurilor/monedelor, furt, incendii, accidente).'
+      ]},
       { h:'Structura Criminalisticii (3 părți)', b:[
         '<b>Tehnica criminalistică</b> — metode și mijloace tehnico-științifice pentru descoperirea, fixarea, ridicarea și examinarea urmelor/mijloacelor materiale de probă.',
         '<b>Tactica criminalistică</b> — procedee și reguli privind efectuarea actelor de urmărire penală (altele decât normele de drept).',
@@ -401,6 +408,7 @@ const RECALL = {
   u1:[
     {q:'Care sunt cele 3 părți ale Criminalisticii?', a:'Tehnica, tactica și metodologia criminalistică.'},
     {q:'Ce spune principiul legalității despre proba științifică obținută ilegal?', a:'Nu are nicio valoare probatorie, chiar dacă e profund științifică.'},
+    {q:'Care sunt modalitățile generale (metodele) folosite de Criminalistică?', a:'Observația, analiza, sinteza, deducția, inducția și comparația.'},
     {q:'Care sunt cele 2 faze ale identificării criminalistice?', a:'(1) Delimitarea grupului/genului; (2) individualizarea — determinarea obiectului concret.'},
     {q:'Care e fundamentul metodologic al identificării?', a:'„Selectare și comparare" — examinarea comparativă pe modele create experimental.'},
     {q:'Ce sunt obiectele scop vs. obiectele mijloc de identificare?', a:'Scop = ce urmează a fi identificat (autorul, instrumentele); mijloc = urmele și modelele de comparație.'},
