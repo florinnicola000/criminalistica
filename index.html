@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3949ab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Criminalistică">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<title>Criminalistică — Drept UNIBUC</title>
+<style>
+:root{--bg:#0e1220;--sf:#171d33;--sf2:#212a47;--ac:#5c6bc0;--ac2:#7986cb;--lime:#e8eaf6;--txt:#dfe3f5;--sub:#8b93c4;--warn:#ffb74d;--ok:#66bb6a;--err:#ef5350;--gold:#ffd54f;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;line-height:1.5}
+body.light{--bg:#eef0fa;--sf:#ffffff;--sf2:#e6e9f7;--lime:#1a1f3d;--txt:#1a1f3d;--sub:#5b638f}
+
+/* dedicație */
+#ded{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:24px}
+#ded-card{background:var(--sf);border-radius:20px;max-width:430px;width:100%;padding:34px 26px;text-align:center;border:1.5px solid var(--ac);box-shadow:0 0 60px #5c6bc033}
+#ded-ico{font-size:46px;margin-bottom:14px}
+#ded-name{font-size:26px;font-weight:900;color:var(--lime);margin-bottom:6px;letter-spacing:-.5px}
+#ded-sub{font-size:12.5px;color:var(--sub);margin-bottom:22px;font-style:italic}
+#ded-txt{font-size:14.5px;line-height:1.75;color:var(--lime);margin-bottom:24px}
+#ded-sign{font-size:12.5px;color:var(--sub);margin-bottom:24px;font-style:italic}
+#ded-btn{background:var(--ac);color:#fff;border:none;border-radius:12px;padding:13px 30px;font-size:15px;font-weight:800;cursor:pointer;width:100%;transition:opacity .15s}
+#ded-btn:active{opacity:.85}
+
+/* header */
+#top{width:100%;max-width:820px;padding:16px 16px 0}
+#title{font-size:18px;font-weight:900;color:var(--ac2)}
+#subtitle{font-size:11.5px;color:var(--sub);margin-top:2px}
+
+/* tab bar */
+#tabs{width:100%;max-width:820px;padding:12px 16px 0;display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:var(--sf2);color:var(--txt);border:1.5px solid transparent;border-radius:22px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+.tab:hover{border-color:var(--ac)}
+.tab.act{background:var(--ac);color:#fff}
+#tools{margin-left:auto;display:flex;gap:6px}
+.tbtn{background:var(--sf2);color:var(--sub);border:none;border-radius:20px;padding:8px 11px;font-size:13px;cursor:pointer;font-weight:700}
+
+/* panels */
+.panel{width:100%;max-width:820px;padding:14px 16px 40px;display:none}
+.panel.act{display:block}
+.phead{font-size:13px;color:var(--sub);margin-bottom:12px;line-height:1.5}
+
+/* materie filter */
+#matbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.mchip{background:var(--sf2);color:var(--sub);border:1.5px solid transparent;border-radius:16px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.mchip.act{background:var(--ac2);color:#0e1220;border-color:var(--ac2)}
+body.light .mchip.act{color:#fff}
+
+/* FIȘE list */
+.ucard{background:var(--sf);border-radius:var(--r);margin-bottom:10px;border:1.5px solid transparent;overflow:hidden;transition:border-color .15s}
+.ucard.open{border-color:var(--ac)}
+.uhead{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.unr{background:var(--sf2);color:var(--ac2);font-weight:900;font-size:13px;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.utitle{font-size:14.5px;font-weight:700;color:var(--lime);flex:1}
+.umat{font-size:16px;flex-shrink:0}
+.uarrow{color:var(--sub);font-size:13px;transition:transform .2s;flex-shrink:0}
+.ucard.open .uarrow{transform:rotate(90deg)}
+.ubody{display:none;padding:0 16px 16px}
+.ucard.open .ubody{display:block}
+.urez{font-size:12.5px;color:var(--sub);font-style:italic;padding:0 0 12px;border-bottom:1px solid var(--sf2);margin-bottom:12px}
+.sect{margin-bottom:16px}
+.sect-h{font-size:13.5px;font-weight:800;color:var(--ac2);margin-bottom:8px;padding-left:10px;border-left:3px solid var(--ac)}
+.sect-p{font-size:13.5px;line-height:1.65;color:var(--txt);padding:5px 0 5px 12px;position:relative}
+.sect-p::before{content:'▸';color:var(--ac);position:absolute;left:0;font-size:11px;top:6px}
+.sect-p b{color:var(--lime);font-weight:700}
+body.light .sect-p b{color:#000}
+
+/* MOD ORAL */
+#oral-setup{text-align:center;padding:10px 0}
+#oral-card{background:var(--sf);border-radius:16px;padding:22px 18px;border:1.5px solid var(--ac);margin-bottom:14px}
+#oral-tag{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--sub);text-transform:uppercase;margin-bottom:8px}
+#oral-subj{font-size:19px;font-weight:800;color:var(--lime);line-height:1.4;margin-bottom:6px}
+#oral-hint{font-size:12.5px;color:var(--sub);margin-bottom:4px}
+.bigbtn{background:var(--ac);color:#fff;border:none;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;transition:opacity .15s;width:100%;margin-top:6px}
+.bigbtn:active{opacity:.85}
+.ghostbtn{background:var(--sf2);color:var(--txt);border:none;border-radius:12px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;width:100%}
+#oral-answer{background:var(--sf);border-radius:16px;padding:18px;border:1.5px solid var(--ok);margin-top:12px;display:none}
+#oral-answer.show{display:block}
+#oral-answer .sect-h{color:var(--ok);border-color:var(--ok)}
+.oral-plan-title{font-size:13px;font-weight:800;color:var(--ok);margin-bottom:10px}
+
+/* RECALL flashcards */
+#rc-card{background:var(--sf);border-radius:16px;padding:26px 20px;border:1.5px solid var(--ac);min-height:150px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;cursor:pointer}
+#rc-q{font-size:17px;font-weight:800;color:var(--lime);line-height:1.5}
+#rc-a{font-size:15px;color:var(--ac2);line-height:1.6;display:none;padding-top:14px;border-top:1px solid var(--sf2)}
+#rc-a.show{display:block}
+#rc-hint{font-size:11.5px;color:var(--sub);margin-top:4px}
+#rc-bar{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--sub);margin-bottom:12px}
+#rc-bar b{color:var(--ac2)}
+#rc-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#rc-nav button{background:var(--sf2);color:var(--txt);border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer}
+#rc-nav button:disabled{opacity:.35}
+
+/* DEFINIȚII */
+.dcard{background:var(--sf);border-radius:12px;padding:14px 16px;margin-bottom:9px;border-left:3px solid var(--ac)}
+.dterm{font-size:15px;font-weight:800;color:var(--lime);margin-bottom:5px}
+.ddef{font-size:13.5px;color:var(--txt);line-height:1.6}
+.dmat{font-size:10.5px;color:var(--sub);margin-top:6px;font-weight:700}
+
+/* CAPCANE */
+.ccard{background:var(--sf);border-radius:12px;padding:14px 16px;margin-bottom:9px;border-left:3px solid var(--warn)}
+.cpair{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--lime);margin-bottom:8px;flex-wrap:wrap}
+.cvs{color:var(--warn);font-size:12px;font-weight:900;background:var(--sf2);padding:2px 8px;border-radius:10px}
+.cdif{font-size:13px;color:var(--txt);line-height:1.6}
+.cdif b{color:var(--warn)}
+
+/* SEARCH */
+#search-in{width:100%;background:var(--sf);color:var(--txt);border:1.5px solid var(--ac);border-radius:12px;padding:12px 15px;font-size:14px;margin-bottom:10px}
+.srez{background:var(--sf);border-radius:12px;padding:13px 15px;margin-bottom:8px;border-left:3px solid var(--ac2)}
+.srez-m{font-size:11px;color:var(--ac2);font-weight:700;margin-bottom:4px}
+.srez-t{font-size:13.5px;color:var(--txt);line-height:1.55}
+.srez-t b{color:var(--lime)}
+
+.empty{text-align:center;color:var(--sub);padding:30px 10px;font-size:13.5px}
+</style>
+</head>
+<body>
+
+<div id="ded">
+  <div id="ded-card">
+    <div id="ded-ico">🔍</div>
+    <div id="ded-name">Pentru Miruna</div>
+    <div id="ded-sub">de la Tata, cu drag</div>
+    <div id="ded-txt">
+      Criminalistica e știința care caută adevărul în urme —
+      exact ce faci tu acum, adunând răbdare peste răbdare.<br><br>
+      Ai aici tot cursul profesorului Ciobanu, structurat ca să-l poți
+      <b>spune cu cuvintele tale</b>, nu doar citi.<br><br>
+      Respiră adânc. Știi mai multe decât crezi.
+    </div>
+    <div id="ded-sign">— Tata 🤍</div>
+    <button id="ded-btn" onclick="document.getElementById('ded').style.display='none'">Începe studiul →</button>
+  </div>
+</div>
+
+<div id="top">
+  <div id="title">🔍 Criminalistică — Drept UNIBUC</div>
+  <div id="subtitle">an 4 · prof. Petruț Ciobanu · 14 unități · examen oral</div>
+</div>
+
+<div id="tabs">
+  <button class="tab act" data-p="fise" onclick="showTab('fise')">📚 Fișe</button>
+  <button class="tab" data-p="oral" onclick="showTab('oral')">🎤 Mod oral</button>
+  <button class="tab" data-p="recall" onclick="showTab('recall')">🧠 Recall</button>
+  <button class="tab" data-p="def" onclick="showTab('def')">📖 Definiții</button>
+  <button class="tab" data-p="capcane" onclick="showTab('capcane')">⚠️ Capcane</button>
+  <button class="tab" data-p="search" onclick="showTab('search')">🔎 Caută</button>
+  <div id="tools">
+    <button class="tbtn" id="theme-btn" onclick="toggleTheme()">☀️</button>
+  </div>
+</div>
+
+<!-- FIȘE -->
+<div class="panel act" id="p-fise">
+  <div class="phead">Cele 14 unități, structurate ierarhic. Apasă pe o unitate ca s-o deschizi. Filtrează pe categorie:</div>
+  <div id="matbar"></div>
+  <div id="fise-list"></div>
+</div>
+
+<!-- MOD ORAL -->
+<div class="panel" id="p-oral">
+  <div class="phead">Simulează examenul oral: extragi un subiect, îți structurezi răspunsul cu voce tare, apoi verifici planul-model. Practica reală pentru oral. 🎤</div>
+  <div id="oral-setup">
+    <div id="oral-card">
+      <div id="oral-tag">Subiect extras</div>
+      <div id="oral-subj">Apasă „Extrage un subiect"</div>
+      <div id="oral-hint"></div>
+    </div>
+    <button class="bigbtn" onclick="drawOral()">🎲 Extrage un subiect</button>
+    <button class="ghostbtn" id="oral-reveal" onclick="revealOral()" style="display:none">👁 Arată planul-model</button>
+    <div id="oral-answer"></div>
+  </div>
+</div>
+
+<!-- RECALL -->
+<div class="panel" id="p-recall">
+  <div class="phead">Întrebare-răspuns pentru memorare activă. Gândește răspunsul, apoi atinge cardul ca să-l verifici.</div>
+  <div id="rc-bar"></div>
+  <div id="rc-card" onclick="flipRc()">
+    <div id="rc-q">…</div>
+    <div id="rc-a"></div>
+    <div id="rc-hint">👆 atinge pentru răspuns</div>
+  </div>
+  <div id="rc-nav">
+    <button id="rc-prev" onclick="navRc(-1)">← Înapoi</button>
+    <button id="rc-next" onclick="navRc(1)">Următoarea →</button>
+  </div>
+</div>
+
+<!-- DEFINIȚII -->
+<div class="panel" id="p-def">
+  <div class="phead">Definițiile precise pe care le apreciază examinatorul. Învață-le cuvânt cu cuvânt.</div>
+  <div id="def-list"></div>
+</div>
+
+<!-- CAPCANE -->
+<div class="panel" id="p-capcane">
+  <div class="phead">Perechile ușor de confundat — exact unde te poate „prinde" examinatorul. Fixează diferența.</div>
+  <div id="cap-list"></div>
+</div>
+
+<!-- SEARCH -->
+<div class="panel" id="p-search">
+  <input id="search-in" placeholder="ex: rigiditate, ninhidrina, flagrant, art. 195…" oninput="doSearch()">
+  <div id="search-count" class="phead"></div>
+  <div id="search-res"></div>
+</div>
+
+<script src="date.js"></script>
+<script>
+/* ---------- state ---------- */
+var matFilter='';
+try{ if(localStorage.getItem('crim_light')==='1') document.body.classList.add('light'); }catch(e){}
+updThemeBtn();
+
+function showTab(p){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('act',t.getAttribute('data-p')===p);});
+  document.querySelectorAll('.panel').forEach(function(pn){pn.classList.remove('act');});
+  document.getElementById('p-'+p).classList.add('act');
+  window.scrollTo(0,0);
+  if(p==='search'){var si=document.getElementById('search-in');if(si)si.focus();}
+}
+function toggleTheme(){var l=document.body.classList.toggle('light');try{localStorage.setItem('crim_light',l?'1':'0');}catch(e){}updThemeBtn();}
+function updThemeBtn(){var b=document.getElementById('theme-btn');if(b)b.textContent=document.body.classList.contains('light')?'🌙':'☀️';}
+function esc(s){return(s==null?'':''+s).replace(/[&<>]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;'})[c];});}
+
+/* ---------- FIȘE ---------- */
+function renderMatBar(){
+  var bar=document.getElementById('matbar');bar.innerHTML='';
+  var opts=[['','Toate']];
+  Object.keys(MATERII).forEach(function(k){opts.push([k,MATERII[k].ico+' '+MATERII[k].lbl]);});
+  opts.forEach(function(o){
+    var b=document.createElement('button');
+    b.className='mchip'+(matFilter===o[0]?' act':'');
+    b.textContent=o[1];
+    b.onclick=function(){matFilter=o[0];renderMatBar();renderFise();};
+    bar.appendChild(b);
+  });
+}
+function renderFise(){
+  var box=document.getElementById('fise-list');box.innerHTML='';
+  var list=UNITATI.filter(function(u){return !matFilter||u.mat===matFilter;});
+  list.forEach(function(u){
+    var card=document.createElement('div');card.className='ucard';card.id='card-'+u.id;
+    var sections=u.sectiuni.map(function(s){
+      var pts=s.b.map(function(p){return '<div class="sect-p">'+p+'</div>';}).join('');
+      return '<div class="sect"><div class="sect-h">'+esc(s.h)+'</div>'+pts+'</div>';
+    }).join('');
+    card.innerHTML=
+      '<div class="uhead" onclick="toggleU(\''+u.id+'\')">'+
+        '<div class="unr">'+u.nr+'</div>'+
+        '<div class="utitle">'+esc(u.titlu)+'</div>'+
+        '<div class="umat">'+(MATERII[u.mat]?MATERII[u.mat].ico:'')+'</div>'+
+        '<div class="uarrow">▶</div>'+
+      '</div>'+
+      '<div class="ubody"><div class="urez">'+esc(u.rezumat)+'</div>'+sections+'</div>';
+    box.appendChild(card);
+  });
+  if(!list.length)box.innerHTML='<div class="empty">Nicio unitate în această categorie.</div>';
+}
+function toggleU(id){
+  var c=document.getElementById('card-'+id);
+  var wasOpen=c.classList.contains('open');
+  c.classList.toggle('open',!wasOpen);
+  if(!wasOpen)setTimeout(function(){c.scrollIntoView({behavior:'smooth',block:'start'});},60);
+}
+
+/* ---------- MOD ORAL ---------- */
+/* Subiectele = fiecare secțiune a fiecărei unități devine un subiect posibil */
+var ORAL_POOL=[];
+UNITATI.forEach(function(u){
+  u.sectiuni.forEach(function(s){
+    ORAL_POOL.push({subj:s.h, unit:u.titlu, unr:u.nr, uico:(MATERII[u.mat]?MATERII[u.mat].ico:''), points:s.b});
+  });
+});
+/* + subiecte mari = unitatea întreagă */
+UNITATI.forEach(function(u){
+  ORAL_POOL.push({subj:u.titlu, unit:'Unitatea '+u.nr+' (temă completă)', unr:u.nr, uico:(MATERII[u.mat]?MATERII[u.mat].ico:''),
+    points:u.sectiuni.map(function(s){return '<b>'+esc(s.h)+'</b>';}), big:true});
+});
+var curOral=null;
+function drawOral(){
+  curOral=ORAL_POOL[Math.floor(Math.random()*ORAL_POOL.length)];
+  document.getElementById('oral-tag').textContent=curOral.uico+' '+curOral.unit;
+  document.getElementById('oral-subj').textContent=curOral.subj;
+  document.getElementById('oral-hint').textContent=curOral.big?'Temă completă — structurează planul general, apoi dezvoltă':'Explică-l cu voce tare, apoi verifică';
+  document.getElementById('oral-reveal').style.display='block';
+  document.getElementById('oral-answer').classList.remove('show');
+  document.getElementById('oral-answer').innerHTML='';
+}
+function revealOral(){
+  if(!curOral)return;
+  var pts=curOral.points.map(function(p){return '<div class="sect-p">'+p+'</div>';}).join('');
+  var box=document.getElementById('oral-answer');
+  box.innerHTML='<div class="oral-plan-title">✓ Plan-model de răspuns</div><div class="sect">'+pts+'</div>';
+  box.classList.add('show');
+  setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'center'});},60);
+}
+
+/* ---------- RECALL ---------- */
+var RC_ALL=[];
+Object.keys(RECALL).forEach(function(uid){
+  var u=UNITATI.filter(function(x){return x.id===uid;})[0];
+  RECALL[uid].forEach(function(qa){RC_ALL.push({q:qa.q,a:qa.a,unr:u?u.nr:'',ut:u?u.titlu:''});});
+});
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+shuffle(RC_ALL);
+var rcIdx=0,rcFlipped=false;
+function renderRc(){
+  var qa=RC_ALL[rcIdx];if(!qa)return;
+  document.getElementById('rc-q').textContent=qa.q;
+  var a=document.getElementById('rc-a');a.textContent='💡 '+qa.a;a.classList.toggle('show',rcFlipped);
+  document.getElementById('rc-hint').style.display=rcFlipped?'none':'block';
+  document.getElementById('rc-bar').innerHTML='<span>U'+qa.unr+' · '+esc(qa.ut)+'</span><span><b>'+(rcIdx+1)+'</b> / '+RC_ALL.length+'</span>';
+  document.getElementById('rc-prev').disabled=rcIdx===0;
+  document.getElementById('rc-next').disabled=rcIdx===RC_ALL.length-1;
+}
+function flipRc(){rcFlipped=!rcFlipped;renderRc();}
+function navRc(d){rcIdx=Math.max(0,Math.min(RC_ALL.length-1,rcIdx+d));rcFlipped=false;renderRc();window.scrollTo(0,0);}
+
+/* ---------- DEFINIȚII ---------- */
+function renderDef(){
+  var box=document.getElementById('def-list');
+  box.innerHTML=DEFINITII.map(function(d){
+    var u=UNITATI.filter(function(x){return x.id===d.u;})[0];
+    return '<div class="dcard"><div class="dterm">'+esc(d.t)+'</div><div class="ddef">'+esc(d.d)+'</div>'+
+      '<div class="dmat">'+(u?'U'+u.nr+' · '+esc(u.titlu):'')+'</div></div>';
+  }).join('');
+}
+
+/* ---------- CAPCANE ---------- */
+function renderCap(){
+  var box=document.getElementById('cap-list');
+  box.innerHTML=CAPCANE.map(function(c){
+    return '<div class="ccard"><div class="cpair"><span>'+esc(c.a)+'</span><span class="cvs">vs</span><span>'+esc(c.b)+'</span></div>'+
+      '<div class="cdif">'+c.dif+'</div></div>';
+  }).join('');
+}
+
+/* ---------- SEARCH ---------- */
+var SIDX=null;
+function buildIdx(){
+  if(SIDX)return SIDX;SIDX=[];
+  UNITATI.forEach(function(u){
+    u.sectiuni.forEach(function(s){
+      s.b.forEach(function(p){
+        var plain=p.replace(/<[^>]+>/g,'');
+        SIDX.push({meta:'U'+u.nr+' · '+u.titlu+' — '+s.h, txt:plain, hay:plain.toLowerCase()});
+      });
+    });
+  });
+  DEFINITII.forEach(function(d){SIDX.push({meta:'Definiție — '+d.t, txt:d.d, hay:(d.t+' '+d.d).toLowerCase()});});
+  CAPCANE.forEach(function(c){var t=c.dif.replace(/<[^>]+>/g,'');SIDX.push({meta:'Capcană — '+c.a+' vs '+c.b, txt:t, hay:(c.a+' '+c.b+' '+t).toLowerCase()});});
+  Object.keys(RECALL).forEach(function(uid){var u=UNITATI.filter(function(x){return x.id===uid;})[0];RECALL[uid].forEach(function(qa){SIDX.push({meta:'Recall — U'+(u?u.nr:''),txt:qa.q+' → '+qa.a,hay:(qa.q+' '+qa.a).toLowerCase()});});});
+  return SIDX;
+}
+function doSearch(){
+  var term=document.getElementById('search-in').value.trim().toLowerCase();
+  var box=document.getElementById('search-res');var cnt=document.getElementById('search-count');
+  box.innerHTML='';cnt.textContent='';
+  if(term.length<3){box.innerHTML='<div class="empty">Scrie cel puțin 3 litere…</div>';return;}
+  var words=term.split(/\s+/);
+  var hits=buildIdx().filter(function(it){return words.every(function(w){return it.hay.indexOf(w)>=0;});}).slice(0,60);
+  cnt.textContent=hits.length?(hits.length+(hits.length===60?'+':'')+' rezultate'):'Niciun rezultat';
+  box.innerHTML=hits.map(function(h){
+    return '<div class="srez"><div class="srez-m">'+esc(h.meta)+'</div><div class="srez-t">'+esc(h.txt)+'</div></div>';
+  }).join('')||'<div class="empty">Niciun rezultat pentru „'+esc(term)+'".</div>';
+}
+
+/* ---------- init ---------- */
+renderMatBar();renderFise();renderRc();renderDef();renderCap();
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>
