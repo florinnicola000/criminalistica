@@ -1,4 +1,4 @@
-const CACHE = 'crim-v3';
+const CACHE = 'crim-v4';
 const ASSETS = [
   '/criminalistica/',
   '/criminalistica/index.html',
