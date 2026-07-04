@@ -118,6 +118,31 @@ body.light .sect-p b{color:#000}
 .srez-t b{color:var(--lime)}
 
 .empty{text-align:center;color:var(--sub);padding:30px 10px;font-size:13.5px}
+
+/* print buttons */
+.printbtn{background:var(--sf2);color:var(--ac2);border:1.5px solid var(--ac);border-radius:20px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.printbtn:hover{background:var(--ac);color:#fff}
+.printbtn.wide{width:100%;margin-bottom:14px}
+.printbtn.unit{margin-top:14px}
+
+/* PRINT layout */
+#print-area{display:none}
+@media print{
+  body>*{display:none!important}
+  #print-area{display:block!important;padding:0;color:#000;background:#fff;font-family:Georgia,'Times New Roman',serif}
+  .pr-head{font-size:11px;color:#555;border-bottom:1.5px solid #333;padding-bottom:6px;margin-bottom:16px}
+  .pr-break{page-break-after:always}
+  .pr-nr{font-size:11px;font-weight:bold;color:#3949ab;text-transform:uppercase;letter-spacing:.5px}
+  #print-area h2{font-size:18px;margin:2px 0 6px}
+  .pr-rez{font-size:12px;font-style:italic;color:#444;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #ccc}
+  .pr-sect{margin-bottom:12px;page-break-inside:avoid}
+  #print-area h3{font-size:14px;color:#222;border-left:3px solid #3949ab;padding-left:8px;margin:0 0 6px}
+  #print-area ul{list-style:none;padding:0;margin:0}
+  #print-area li{font-size:12px;line-height:1.5;margin-bottom:5px;padding-left:14px;position:relative}
+  #print-area li::before{content:'\25B8';position:absolute;left:0;color:#3949ab}
+  #print-area b{font-weight:bold}
+  #print-area i{font-style:italic}
+}
 </style>
 </head>
 <body>
@@ -160,6 +185,7 @@ body.light .sect-p b{color:#000}
 <div class="panel act" id="p-fise">
   <div class="phead">Cele 14 unități, structurate ierarhic. Apasă pe o unitate ca s-o deschizi. Filtrează pe categorie:</div>
   <div id="matbar"></div>
+  <button class="printbtn wide" onclick="printAll()">🖨 Printează toate fișele (categoria curentă)</button>
   <div id="fise-list"></div>
 </div>
 
@@ -212,6 +238,8 @@ body.light .sect-p b{color:#000}
   <div id="search-res"></div>
 </div>
 
+<div id="print-area"></div>
+
 <script src="date.js"></script>
 <script>
 /* ---------- state ---------- */
@@ -259,7 +287,8 @@ function renderFise(){
         '<div class="umat">'+(MATERII[u.mat]?MATERII[u.mat].ico:'')+'</div>'+
         '<div class="uarrow">▶</div>'+
       '</div>'+
-      '<div class="ubody"><div class="urez">'+esc(u.rezumat)+'</div>'+sections+'</div>';
+      '<div class="ubody"><div class="urez">'+esc(u.rezumat)+'</div>'+sections+
+        '<button class="printbtn unit" onclick="event.stopPropagation();printUnit(\''+u.id+'\')">🖨 Printează această fișă</button></div>';
     box.appendChild(card);
   });
   if(!list.length)box.innerHTML='<div class="empty">Nicio unitate în această categorie.</div>';
@@ -269,6 +298,28 @@ function toggleU(id){
   var wasOpen=c.classList.contains('open');
   c.classList.toggle('open',!wasOpen);
   if(!wasOpen)setTimeout(function(){c.scrollIntoView({behavior:'smooth',block:'start'});},60);
+}
+
+/* ---------- PRINT ---------- */
+function unitPrintHTML(u){
+  var secs=u.sectiuni.map(function(s){
+    var pts=s.b.map(function(p){return '<li>'+p+'</li>';}).join('');
+    return '<div class="pr-sect"><h3>'+esc(s.h)+'</h3><ul>'+pts+'</ul></div>';
+  }).join('');
+  return '<div class="pr-unit"><div class="pr-nr">Unitatea '+u.nr+' · '+esc(MATERII[u.mat]?MATERII[u.mat].lbl:'')+'</div>'+
+    '<h2>'+esc(u.titlu)+'</h2><p class="pr-rez">'+esc(u.rezumat)+'</p>'+secs+'</div>';
+}
+function prHead(){return '<div class="pr-head">🔍 Criminalistică — Drept UNIBUC · prof. Petruț Ciobanu</div>';}
+function printUnit(id){
+  var u=UNITATI.filter(function(x){return x.id===id;})[0];if(!u)return;
+  document.getElementById('print-area').innerHTML=prHead()+unitPrintHTML(u);
+  window.print();
+}
+function printAll(){
+  var list=UNITATI.filter(function(u){return !matFilter||u.mat===matFilter;});
+  document.getElementById('print-area').innerHTML=prHead()+
+    list.map(function(u){return unitPrintHTML(u);}).join('<div class="pr-break"></div>');
+  window.print();
 }
 
 /* ---------- MOD ORAL ---------- */
